@@ -1114,6 +1114,76 @@ body[data-screen="end"] .wrap{
   .rec-card.small .rec-name{font-size:24px}
   .rec-hook{font-size:12.5px;line-height:1.6}
 }
+
+/* ===== 分段翻页阅读：点按翻页，读完出选项，全程不下滑 ===== */
+#scr-game .scene{transition:height .45s cubic-bezier(.22,1,.36,1)}
+#scr-game .vframe{transition:height .45s cubic-bezier(.22,1,.36,1)}
+#scr-game.no-trans .scene,#scr-game.no-trans .vframe{transition:none}
+#scr-game.pagemode .card{overflow:hidden;padding-bottom:56px;cursor:pointer;-webkit-tap-highlight-color:transparent}
+#scr-game.pagemode.card-scroll .card{overflow-y:auto}
+#scr-game.pagemode .card-wrap .scroll-hint{display:none}
+#scr-game.choices-on .scene{height:clamp(92px,13dvh,170px)}
+#scr-game.choices-on .portrait-plate{width:54px}
+#scr-game.choices-on .vframe{height:clamp(108px,17dvh,210px)}
+#scr-game .choices.readlock,#scr-game .choices.vlock{display:none}
+.story.paged p{text-indent:2em;animation:none}
+.story.paged p.dlg,.story.paged p.echo,.story.paged p.cont,.story.paged p.first{text-indent:0}
+.story.page-in{animation:pageIn .38s cubic-bezier(.22,1,.36,1) both}
+.story.page-back{animation:pageBack .38s cubic-bezier(.22,1,.36,1) both}
+@keyframes pageIn{from{opacity:0;transform:translateX(14px)}to{opacity:1;transform:none}}
+@keyframes pageBack{from{opacity:0;transform:translateX(-14px)}to{opacity:1;transform:none}}
+.pager{position:absolute;left:14px;right:14px;bottom:8px;height:42px;z-index:3;display:none;align-items:center;gap:8px}
+.pager.on{display:flex}
+.pager button{font-family:inherit;cursor:pointer;border-radius:999px;font-weight:900;letter-spacing:.06em;min-height:42px;white-space:nowrap}
+.pager .pg-prev,.pager .pg-note{background:rgba(43,42,32,.06);border:1px solid rgba(140,58,40,.4);color:#8c3a28;padding:8px 13px;font-size:13.5px}
+.pager .pg-prev:disabled{opacity:.32;cursor:default}
+.pager .pg-note{margin-left:auto}
+.pager .pg-next{margin-left:auto;background:linear-gradient(165deg,#8c3a28,#6e2b1d);border:1px solid rgba(140,58,40,.7);color:#f7e8d8;padding:8px 17px;font-size:14.5px;box-shadow:0 8px 20px rgba(110,43,29,.35)}
+.pager .pg-note:not([hidden]) + .pg-next{margin-left:0}
+.pager .pg-next:disabled{background:rgba(46,111,99,.16);border-color:rgba(46,111,99,.45);color:#2e6f63;box-shadow:none;cursor:default}
+.pager .pg-mid{display:flex;flex-direction:column;align-items:center;gap:3px;min-width:58px}
+.pager .pg-count{font-size:12.5px;font-weight:900;color:#8c3a28;letter-spacing:.14em;line-height:1}
+.pager .pg-dots{display:flex;gap:5px}
+.pager .pg-dots i{width:6px;height:6px;border-radius:99px;background:rgba(140,58,40,.28);transition:width .25s,background .25s}
+.pager .pg-dots i.on{background:#8c3a28;width:16px}
+@media(max-width:400px){
+  .pager{left:10px;right:10px;gap:6px}
+  .pager .pg-prev,.pager .pg-note{padding:8px 10px;font-size:13px}
+  .pager .pg-next{padding:8px 13px;font-size:13.5px}
+  .pager .pg-mid{min-width:48px}
+}
+.read-placeholder{display:none;flex:none;margin-top:10px;min-height:54px;align-items:center;gap:12px;
+  padding:6px 6px 6px 18px;border:1px dashed rgba(201,164,92,.45);border-radius:14px;background:rgba(20,32,26,.55)}
+.read-placeholder.on{display:flex}
+.read-placeholder .rp-txt{flex:1;min-width:0;font-size:13.5px;line-height:1.55;color:#b9ac8a;letter-spacing:.04em}
+.read-placeholder .rp-skip{flex:none;font-family:inherit;cursor:pointer;border:1px solid rgba(201,164,92,.6);
+  background:rgba(201,164,92,.14);color:#ffe9b8;border-radius:999px;padding:9px 15px;font-size:13.5px;font-weight:900;min-height:42px}
+.card-bar{display:none;flex:none;margin-top:10px;width:100%;min-height:46px;align-items:center;gap:10px;
+  font-family:inherit;cursor:pointer;text-align:left;padding:10px 16px;border-radius:14px;
+  border:1px solid rgba(201,164,92,.4);background:linear-gradient(165deg,rgba(28,44,37,.96),rgba(17,28,23,.96));
+  color:#d8d2bd;font-size:14px;font-weight:700}
+.card-bar.on{display:flex}
+.card-bar b{color:#ffe9b8}
+.card-bar .cb-open{margin-left:auto;color:#c9a45c;font-weight:900;white-space:nowrap}
+#scr-game #ui-game.read-hide{display:none}
+/* 玩法幕阅读阶段：玩法面板暂隐，正文框恢复整屏高度（覆盖玩法幕的收缩布局） */
+#scr-game:has(#ui-game.read-hide) .card-wrap{flex:1 1 0;min-height:72px}
+#scr-game:has(#ui-game.read-hide) .scene{height:clamp(168px,30dvh,320px)}
+#scr-game:has(#ui-game.read-hide) .stats{display:grid}
+@media(max-width:719px){
+  #scr-game:has(#ui-game.read-hide) .scene{height:clamp(148px,25.5dvh,260px)}
+}
+#scr-game.pagemode .note{display:none}
+#scr-game.pagemode .choice{padding:10px 14px 9px}
+#scr-game.pagemode .choice .ct{font-size:16px}
+#scr-game.pagemode .choice .cs{margin-top:3px;font-size:13px;line-height:1.55}
+.choices.reveal .choice{animation:fadeUp .45s cubic-bezier(.22,1,.36,1) both}
+.choices.reveal .choice:nth-child(2){animation-delay:.07s}
+.choices.reveal .choice:nth-child(3){animation-delay:.14s}
+.choices.reveal .choice:nth-child(4){animation-delay:.21s}
+.sheet-body{max-height:62dvh;overflow-y:auto;-webkit-overflow-scrolling:touch;padding-right:4px}
+.sheet-body .note{display:block}
+#story-measurer{position:absolute;left:-9999px;top:0;visibility:hidden;pointer-events:none}
 </style>
 <script>
 (function(){var cache={};
@@ -1722,7 +1792,18 @@ document.addEventListener('DOMContentLoaded',function(){scan(document);});
         <div class="note" id="ui-note"></div>
       </div>
       <div class="scroll-hint" aria-hidden="true"><span>↓ 往下读完这一幕</span></div>
+      <div class="pager" id="pager">
+        <button type="button" class="pg-prev" id="pg-prev">‹ 上一段</button>
+        <span class="pg-mid"><span class="pg-count" id="pg-count">1 / 1</span><span class="pg-dots" id="pg-dots"></span></span>
+        <button type="button" class="pg-note" id="pg-note" hidden>史实小注</button>
+        <button type="button" class="pg-next" id="pg-next">继续读 ›</button>
+      </div>
     </div>
+    <div class="read-placeholder" id="read-placeholder">
+      <span class="rp-txt" id="rp-txt">点正文或「继续读」翻页——读完这一幕，抉择会出现。</span>
+      <button type="button" class="rp-skip" id="rp-skip">跳到抉择 »</button>
+    </div>
+    <button type="button" class="card-bar" id="card-bar"><span>剧情已读完 · <b id="card-bar-title"></b></span><span class="cb-open">回看剧情 ›</span></button>
     <div id="ui-game"></div>
     <div class="choices" id="ui-choices"></div>
     <div class="save-nudge" id="save-nudge" role="status"></div>
@@ -1931,6 +2012,15 @@ document.addEventListener('DOMContentLoaded',function(){scan(document);});
     <p class="share-hint">手机上也可以长按图片保存到相册，再把图片和文案一起发给朋友。</p>
   </div>
 </div>
+<div class="overlay" id="sheetbox" role="dialog" aria-modal="true" aria-label="小注">
+  <div class="result sheet">
+    <h2 id="sheet-title">史实小注</h2>
+    <div class="sheet-body story" id="sheet-body"></div>
+    <div class="sheet-row">
+      <button class="btn primary" id="btn-sheet-close">合上</button>
+    </div>
+  </div>
+</div>
     <div class="game-dock" id="game-dock" role="group" aria-label="这一幕的操作">
       <button type="button" class="dock-btn dock-back" id="btn-undo" disabled><span class="dock-ic">↩</span><span>回望上一幕</span></button>
       <button type="button" class="dock-btn" id="btn-people"><span class="dock-ic">人</span><span>故人</span><span class="dot" id="ui-knotdot"></span></button>
@@ -1946,6 +2036,7 @@ document.addEventListener('DOMContentLoaded',function(){scan(document);});
         <button type="button" class="pouch-item" id="btn-ff"><span class="dock-ic">疾</span><span><b>已读快进</b><small>读过的幕自动走，玩法幕会停下</small></span></button>
         <button type="button" class="pouch-item sound-btn" id="btn-sound-game"><span class="dock-ic">琴</span><span><b>古琴</b><small>开或关这一路的琴声</small></span></button>
         <button type="button" class="pouch-item" id="btn-motion"><span class="dock-ic">动</span><span><b>动态画面</b><small id="motion-state">雪、落叶与光影开着</small></span></button>
+        <button type="button" class="pouch-item" id="btn-readmode"><span class="dock-ic">页</span><span><b>阅读方式</b><small id="readmode-state">分段翻页 · 点按翻页，不用下滑</small></span></button>
         <button type="button" class="pouch-item" id="btn-gallery-game"><span class="dock-ic">鉴</span><span><b>结局图鉴</b><small>看看这一生还有哪些活法</small></span></button>
       </div>
       <div class="pouch-group">这一生</div>
@@ -21322,6 +21413,7 @@ function vUnlock(msg){
   var e = vEls();
   if(videoNodeId) videoWatched[videoNodeId] = true;
   e.choices.classList.remove("vlock");
+  if(typeof syncReadGate === "function") syncReadGate();
   e.replay.hidden = false; e.skip.hidden = true;
   if(msg) e.note.textContent = msg;
   syncStoryHintSoon();
@@ -21398,6 +21490,348 @@ function vPlay(){
     e.play.hidden = true;
     vUnlock("影像幕没能加载——抉择照常在下方。");
   }, true);
+})();
+
+/* ===== 分段翻页阅读：每幕正文自动分页，点按翻页，读完最后一页选项才出现 =====
+   剧情一字不删：段落按句切分装页，长段拆到下一页；字号不变。
+   锦囊里可切回「整幕滚动」旧模式。玩法幕读完后正文收成一条回看栏，面板与选项登场。 */
+var PAGER = {mode:"page", pages:[], blocks:[], page:0, readDone:false,
+  gameplay:false, entered:false, collapsed:false, forceDone:false, nodeId:null, skipLabel:"跳到抉择 »"};
+try{
+  var savedReadMode = localStorage.getItem("fushenglu-readmode");
+  if(savedReadMode === "scroll" || savedReadMode === "page") PAGER.mode = savedReadMode;
+}catch(e){}
+function clampNum(v, lo, hi){ return Math.max(lo, Math.min(hi, v)); }
+function storyBlocks(node){
+  var blocks = [];
+  (node.echoes || []).filter(echoOK).forEach(function(e){
+    blocks.push({cls:"echo", html:'<span class="etag">回响</span>' + e.text});
+  });
+  String(node.text || "").split("\n\n").forEach(function(p){
+    if(!p.trim()) return;
+    blocks.push({cls:(p.charAt(0) === "「" || p.charAt(0) === "“") ? "dlg" : "", html:p});
+  });
+  if(blocks.length && blocks[0].cls === "") blocks[0].cls = "first";
+  return blocks;
+}
+function fullStoryHtml(node){
+  var html = "";
+  (node.echoes || []).filter(echoOK).forEach(function(e){
+    html += '<p class="echo"><span class="etag">回响</span>' + e.text + "</p>";
+  });
+  return html + paras(node.text);
+}
+function measureBlock(b){
+  var m = $("story-measurer");
+  if(!m){
+    m = document.createElement("div");
+    m.id = "story-measurer"; m.className = "story paged"; m.setAttribute("aria-hidden", "true");
+    $("ui-card").appendChild(m);
+  }
+  m.style.width = $("ui-story").clientWidth + "px";
+  m.innerHTML = '<p class="' + b.cls + '">' + b.html + "</p>";
+  var p = m.firstChild;
+  var mb = parseFloat(getComputedStyle(p).marginBottom) || 0;
+  return p.offsetHeight + mb;
+}
+function balanceB(html){
+  var open = (html.match(/<b>/g) || []).length, close = (html.match(/<\/b>/g) || []).length;
+  if(open > close) html += "</b>";
+  else if(close > open) html = "<b>" + html;
+  return html;
+}
+function sentenceParts(html){
+  var parts = html.match(/[^。！？…；]+[。！？…；]+[」』”’)]*|[^。！？…；]+$/g);
+  return (parts && parts.length) ? parts : [html];
+}
+function fitChars(cls, html, cap){
+  var lo = 1, hi = html.length;
+  while(lo < hi){
+    var mid = Math.ceil((lo + hi) / 2);
+    if(measureBlock({cls:cls, html:html.slice(0, mid)}) <= cap) lo = mid; else hi = mid - 1;
+  }
+  var cut = lo;
+  var lt = html.lastIndexOf("<", cut - 1), gt = html.lastIndexOf(">", cut - 1);
+  if(lt > gt) cut = lt;
+  return Math.max(1, cut);
+}
+function splitBlock(block, cap){
+  if(measureBlock(block) <= cap) return [block];
+  var out = [], cur = "";
+  sentenceParts(block.html).forEach(function(part){
+    var trial = cur + part;
+    if(cur && measureBlock({cls:block.cls, html:trial}) > cap){ out.push(cur); cur = part; }
+    else cur = trial;
+    while(cur.length > 10 && measureBlock({cls:block.cls, html:cur}) > cap){
+      var cut = fitChars(block.cls, cur, cap);
+      out.push(cur.slice(0, cut)); cur = cur.slice(cut);
+    }
+  });
+  if(cur) out.push(cur);
+  return out.map(function(h, i){
+    return {cls:block.cls + (i > 0 ? " cont" : ""), html:balanceB(h)};
+  });
+}
+function measureChoicesH(){
+  var ch = $("ui-choices");
+  var prevDisplay = ch.style.display, prevVis = ch.style.visibility;
+  ch.style.visibility = "hidden"; ch.style.display = "flex";
+  var h = ch.offsetHeight;
+  ch.style.display = prevDisplay; ch.style.visibility = prevVis;
+  return h;
+}
+function pageCapacity(){
+  var card = $("ui-card");
+  var padT = parseFloat(getComputedStyle(card).paddingTop) || 16;
+  var cap = card.clientHeight - padT - 56; /* 底部翻页栏占位 */
+  if(!PAGER.gameplay && !PAGER.readDone){
+    /* 预留选项登场后正文框缩小的高度，保证最后一页也不溢出；
+       场景图同时收矮让位，抵掉一部分 */
+    var choicesH = measureChoicesH() + 10;
+    var phH = ($("read-placeholder").offsetHeight || 54) + 10;
+    var shrink = 0, vs = $("ui-vstage");
+    if(vs && !vs.hidden){
+      var vf = vs.querySelector(".vframe");
+      if(vf) shrink = Math.max(0, vf.offsetHeight - clampNum(0.17 * innerHeight, 108, 210));
+    }else{
+      var sc = $("ui-scene");
+      if(sc) shrink = Math.max(0, sc.offsetHeight - clampNum(0.13 * innerHeight, 92, 170));
+    }
+    cap -= Math.max(0, choicesH - phH - shrink);
+  }
+  return Math.max(76, cap);
+}
+function paginateBlocks(blocks, cap){
+  var pages = [], cur = [], used = 0;
+  blocks.forEach(function(b, i){
+    if(cur.length && used + b.h > cap){ pages.push(cur); cur = []; used = 0; }
+    cur.push(i); used += b.h;
+  });
+  if(cur.length) pages.push(cur);
+  return pages.length ? pages : [[0]];
+}
+function buildPages(node){
+  /* 场景图高度有过渡动画，测量分页前先落到最终布局，免得正文框量高了、最后一行被翻页栏压住 */
+  var scr = $("scr-game");
+  scr.classList.add("no-trans"); void scr.offsetHeight;
+  var cap = pageCapacity(), blocks = [];
+  storyBlocks(node).forEach(function(b){
+    splitBlock(b, cap).forEach(function(x){ blocks.push(x); });
+  });
+  blocks.forEach(function(b){ b.h = measureBlock(b); });
+  PAGER.blocks = blocks;
+  PAGER.pages = paginateBlocks(blocks, cap);
+  if(window.requestAnimationFrame) requestAnimationFrame(function(){ scr.classList.remove("no-trans"); });
+  else scr.classList.remove("no-trans");
+}
+function updatePager(){
+  var total = PAGER.pages.length, i = PAGER.page;
+  $("pg-count").textContent = (i + 1) + " / " + total;
+  var dots = "";
+  for(var d = 0; d < total; d++) dots += '<i class="' + (d === i ? "on" : "") + '"></i>';
+  $("pg-dots").innerHTML = dots;
+  $("pg-prev").disabled = i <= 0;
+  $("pg-note").hidden = !PAGER.readDone;
+  var next = $("pg-next");
+  if(!PAGER.readDone){ next.disabled = false; next.textContent = "继续读 ›"; }
+  else if(PAGER.gameplay && !PAGER.entered){ next.disabled = false; next.textContent = "亲自下场 ›"; }
+  else{ next.disabled = true; next.textContent = "已读完 ✓"; }
+  $("pager").classList.toggle("on", PAGER.mode === "page" && !PAGER.collapsed);
+}
+function syncReadGate(){
+  if(PAGER.mode !== "page"){ syncStoryHintSoon(); return; }
+  var scr = $("scr-game"), ch = $("ui-choices"), ph = $("read-placeholder");
+  var videoLocked = ch.classList.contains("vlock");
+  var gateOpen = PAGER.readDone && (!PAGER.gameplay || PAGER.entered);
+  ch.classList.toggle("readlock", !gateOpen);
+  var showPh = !PAGER.collapsed && (!gateOpen || videoLocked);
+  ph.classList.toggle("on", showPh);
+  if(showPh){
+    if(!PAGER.readDone){
+      $("rp-txt").textContent = "点正文或「继续读」翻页——读完这一幕，抉择会出现。";
+      $("rp-skip").style.display = ""; $("rp-skip").textContent = PAGER.skipLabel;
+    }else if(PAGER.gameplay && !PAGER.entered){
+      $("rp-txt").textContent = "剧情读完了——亲自下场打完这一局，抉择在局后。";
+      $("rp-skip").style.display = ""; $("rp-skip").textContent = "开始这一局 »";
+    }else{
+      $("rp-txt").textContent = "看完影像幕，抉择会出现；也可以在影像上点跳过。";
+      $("rp-skip").style.display = "none";
+    }
+  }
+  scr.classList.toggle("choices-on", gateOpen && !videoLocked && !PAGER.gameplay);
+  if(gateOpen && !videoLocked){
+    ch.classList.remove("reveal"); void ch.offsetWidth; ch.classList.add("reveal");
+  }
+  updatePager();
+  syncStoryHintSoon();
+}
+function showPage(i, dir){
+  if(!PAGER.pages.length) return;
+  i = clampNum(i, 0, PAGER.pages.length - 1);
+  PAGER.page = i;
+  var story = $("ui-story");
+  story.innerHTML = PAGER.pages[i].map(function(bi){
+    var b = PAGER.blocks[bi];
+    return '<p class="' + b.cls + '">' + b.html + "</p>";
+  }).join("");
+  story.classList.remove("page-in", "page-back");
+  if(dir){ void story.offsetWidth; story.classList.add(dir > 0 ? "page-in" : "page-back"); }
+  PAGER.readDone = i === PAGER.pages.length - 1;
+  syncReadGate();
+}
+function enterGameplay(){
+  PAGER.entered = true; PAGER.collapsed = true;
+  $("card-wrap").style.display = "none";
+  var node = NODES[PAGER.nodeId];
+  $("card-bar-title").textContent = node ? node.title : "";
+  $("card-bar").classList.add("on");
+  $("ui-game").classList.remove("read-hide");
+  syncReadGate();
+}
+function pagerNext(){
+  if(PAGER.mode !== "page" || PAGER.collapsed) return;
+  if(PAGER.page < PAGER.pages.length - 1) showPage(PAGER.page + 1, 1);
+  else if(PAGER.gameplay && !PAGER.entered) enterGameplay();
+}
+function pagerPrev(){
+  if(PAGER.mode !== "page" || PAGER.collapsed) return;
+  if(PAGER.page > 0) showPage(PAGER.page - 1, -1);
+}
+function pagerSkip(){
+  if(PAGER.mode !== "page" || PAGER.collapsed) return;
+  if(PAGER.page < PAGER.pages.length - 1) showPage(PAGER.pages.length - 1, 1);
+  if(PAGER.gameplay && !PAGER.entered) enterGameplay();
+}
+function pagerToLast(){
+  if(PAGER.mode !== "page" || PAGER.collapsed || !PAGER.pages.length) return;
+  if(PAGER.page < PAGER.pages.length - 1) showPage(PAGER.pages.length - 1, 0);
+}
+function setupReading(node){
+  var scr = $("scr-game"), story = $("ui-story");
+  PAGER.nodeId = state.node;
+  PAGER.gameplay = !!GAME_DEFS[state.node];
+  PAGER.collapsed = false; PAGER.entered = false; PAGER.page = 0; PAGER.readDone = false;
+  PAGER.forceDone = PAGER.gameplay && (mgActive || !!pendingGame);
+  var wasRead = !!(readNodes[state.campaign] && readNodes[state.campaign][state.node]);
+  PAGER.skipLabel = PAGER.gameplay ? "跳过剧情 · 直接下场 »"
+    : (wasRead ? "已读过 · 直接抉择 »" : "跳到抉择 »");
+  $("card-wrap").style.display = "";
+  $("card-bar").classList.remove("on");
+  $("ui-game").classList.remove("read-hide");
+  scr.classList.remove("choices-on", "card-scroll");
+  if(PAGER.mode !== "page"){
+    scr.classList.remove("pagemode");
+    story.classList.remove("paged", "page-in", "page-back");
+    story.innerHTML = fullStoryHtml(node);
+    $("pager").classList.remove("on");
+    $("read-placeholder").classList.remove("on");
+    $("ui-choices").classList.remove("readlock", "reveal");
+    $("btn-note").style.display = "";
+    PAGER.pages = []; PAGER.readDone = true;
+    syncStoryHintSoon();
+    return;
+  }
+  scr.classList.add("pagemode");
+  if(PAGER.forceDone) scr.classList.add("card-scroll");
+  story.classList.add("paged");
+  $("btn-note").style.display = "none";
+  $("ui-note").classList.remove("on");
+  /* 先摆好阅读态布局（占位条在、选项与玩法面板暂隐），再量正文框分页 */
+  $("read-placeholder").classList.toggle("on", !PAGER.forceDone);
+  $("ui-choices").classList.toggle("readlock", !PAGER.forceDone);
+  if(PAGER.gameplay && !PAGER.forceDone) $("ui-game").classList.add("read-hide");
+  buildPages(node);
+  var start = 0;
+  if(PAGER.forceDone){ PAGER.entered = true; start = PAGER.pages.length - 1; }
+  else if(typeof ffOn !== "undefined" && ffOn) start = PAGER.pages.length - 1;
+  showPage(start, 0);
+}
+function openSheet(title, html){
+  $("sheet-title").textContent = title;
+  $("sheet-body").innerHTML = html;
+  $("sheet-body").scrollTop = 0;
+  $("sheetbox").classList.add("on");
+}
+function syncReadModeBtn(){
+  var st = $("readmode-state"), btn = $("btn-readmode");
+  if(st) st.textContent = PAGER.mode === "page"
+    ? "分段翻页 · 点按翻页，不用下滑 · 点按切整幕滚动"
+    : "整幕滚动 · 下滑读完 · 点按切分段翻页";
+  if(btn) btn.classList.toggle("on", PAGER.mode === "page");
+}
+(function initPager(){
+  $("pg-next").addEventListener("click", pagerNext);
+  $("pg-prev").addEventListener("click", pagerPrev);
+  $("rp-skip").addEventListener("click", pagerSkip);
+  $("pg-note").addEventListener("click", function(){
+    var node = NODES[PAGER.nodeId];
+    if(node) openSheet("史实小注", '<div class="note on"><span class="tag">小注</span>' + node.note + "</div>");
+  });
+  var card = $("ui-card"), touchX = null;
+  card.addEventListener("click", function(e){
+    if(e.target.closest && e.target.closest("button")) return;
+    pagerNext();
+  });
+  card.addEventListener("touchstart", function(e){
+    touchX = e.changedTouches[0].clientX;
+  }, {passive:true});
+  card.addEventListener("touchend", function(e){
+    if(touchX == null) return;
+    var dx = e.changedTouches[0].clientX - touchX; touchX = null;
+    if(dx < -48) pagerNext();
+    else if(dx > 48) pagerPrev();
+  }, {passive:true});
+  $("card-bar").addEventListener("click", function(){
+    var node = NODES[PAGER.nodeId];
+    if(!node) return;
+    openSheet(node.title, fullStoryHtml(node) +
+      '<div class="note on"><span class="tag">小注</span>' + node.note + "</div>");
+  });
+  $("btn-sheet-close").addEventListener("click", function(){ $("sheetbox").classList.remove("on"); });
+  $("sheetbox").addEventListener("click", function(e){
+    if(e.target === $("sheetbox")) $("sheetbox").classList.remove("on");
+  });
+  document.addEventListener("keydown", function(e){
+    if(PAGER.mode !== "page" || !$("scr-game").classList.contains("on")) return;
+    if($("sheetbox").classList.contains("on") || !$("pouch-sheet").hidden) return;
+    if(e.key === "ArrowRight" || e.key === "PageDown") pagerNext();
+    else if(e.key === "ArrowLeft" || e.key === "PageUp") pagerPrev();
+  });
+  var resizeTimer = null, lastW = innerWidth, lastH = innerHeight;
+  addEventListener("resize", function(){
+    if(Math.abs(innerWidth - lastW) < 2 && Math.abs(innerHeight - lastH) < 60) return;
+    lastW = innerWidth; lastH = innerHeight;
+    clearTimeout(resizeTimer);
+    resizeTimer = setTimeout(function(){
+      if(PAGER.mode !== "page" || PAGER.collapsed || !PAGER.pages.length) return;
+      if(!$("scr-game").classList.contains("on")) return;
+      var node = NODES[PAGER.nodeId];
+      if(!node) return;
+      var anchor = PAGER.pages[PAGER.page][0], wasDone = PAGER.readDone;
+      buildPages(node);
+      var target = PAGER.pages.length - 1;
+      if(!wasDone){
+        for(var i = 0; i < PAGER.pages.length; i++){
+          if(PAGER.pages[i].indexOf(anchor) >= 0){ target = i; break; }
+          if(PAGER.pages[i][0] > anchor){ target = Math.max(0, i - 1); break; }
+        }
+      }
+      showPage(target, 0);
+    }, 220);
+  });
+  var modeBtn = $("btn-readmode");
+  if(modeBtn) modeBtn.addEventListener("click", function(){
+    PAGER.mode = PAGER.mode === "page" ? "scroll" : "page";
+    try{ localStorage.setItem("fushenglu-readmode", PAGER.mode); }catch(e){}
+    syncReadModeBtn();
+    var close = $("btn-pouch-close"); if(close) close.click();
+    if(state && state.node && NODES[state.node] && $("scr-game").classList.contains("on")){
+      setupReading(NODES[state.node]);
+      var cardEl = $("ui-card"); if(cardEl) cardEl.scrollTop = 0;
+    }
+    toast(PAGER.mode === "page" ? "已切到分段翻页——点正文翻页，读完出抉择" : "已切到整幕滚动——下滑读完这一幕");
+  });
+  syncReadModeBtn();
 })();
 
 function renderNode(id){
@@ -21628,6 +22062,7 @@ function renderNode(id){
   var cardEl = $("ui-card"); if(cardEl) cardEl.scrollTop = 0;
   var chEl = $("ui-choices"); if(chEl) chEl.scrollTop = 0;
   var mgEl = $("ui-game"); if(mgEl) mgEl.scrollTop = 0;
+  setupReading(node);
   syncStoryHintSoon();
   (function(){
     var seen = {}, urls = [];
@@ -27847,6 +28282,11 @@ $("btn-gal-back").addEventListener("click", function(){
   if(galleryFrom === "game" && state && state.node){ pendingGame = null; renderGamePanel(state.node); }
 });
 $("btn-note").addEventListener("click", function(){
+  if(typeof PAGER !== "undefined" && PAGER.mode === "page"){
+    var nd = NODES[PAGER.nodeId];
+    if(nd) openSheet("史实小注", '<div class="note on"><span class="tag">小注</span>' + nd.note + "</div>");
+    return;
+  }
   var n = $("ui-note"), on = n.classList.toggle("on");
   $("btn-note").textContent = on ? "▾ 收起史实小注" : "▸ 史实小注（想看再点）";
   syncStoryHintSoon();
@@ -31126,6 +31566,7 @@ function setFastForward(on){
   }
   clearTimeout(ffTimer);
   if(!ffOn) return;
+  if(typeof pagerToLast === "function") pagerToLast();
   if($("overlay").classList.contains("on") && state && state.pending){
     ffTimer = setTimeout(function(){ if(ffOn) nextFromResult(); }, 520);
   } else if($("chapter").classList.contains("on")){

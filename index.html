@@ -946,6 +946,22 @@ body.motion-off *,body.motion-off *::before,body.motion-off *::after{animation:n
 body.motion-off #leaves{display:none}
 body.motion-off .scene-bg,body.motion-off .home-top img{animation:none!important}
 @media (prefers-reduced-motion:reduce){.portrait-plate{animation:none}}
+
+/* 图片三条验收：位置不跑 / 清晰 / 加载快 —— 独立站实测修复 */
+.life-card{grid-template-columns:132px minmax(0,1fr)}
+.life-card>img{grid-column:1;min-width:0;max-width:100%}
+.life-card .lc-txt{grid-column:2;position:relative;z-index:1;min-width:0}
+.life-card::after{left:132px;width:30px;transform:translateX(-100%);z-index:0;
+  background:linear-gradient(90deg,transparent,rgba(13,21,18,.45))}
+@media(max-width:719px){
+  .life-card{grid-template-columns:98px minmax(0,1fr)}
+  .life-card::after{left:98px}
+}
+.card::before{background:none}
+.scene-bg{z-index:0}
+.scene .glow,.scene .tint,.scene .mist,.scene .vig{z-index:1}
+.scene .cap{z-index:2}
+#ui-img{opacity:1}
 </style>
 <script>
 (function(){var cache={};
@@ -21389,19 +21405,21 @@ function renderNode(id){
   $("ui-progress").style.width = Math.min(97, Math.round(state.step/({zhuge:44,qin:40,libai:22,yuefei:22,wuzetian:30,sushi:30,xiangyu:30,liqingzhao:28,zhangjuzheng:30,wangzhaojun:28,cixi:26,wanganshi:28,hanxin:25,liubang:27,dufu:30,xinqiji:30,zhuyuanzhang:30,caocao:30,simaqian:30,lishimin:30,wangyangming:28,zengguofan:28,kangxi:28,yangyuhuan:28,kongzi:28,linzexu:28,diaochan:28,baijuyi:28,guanyu:28,liubei:28,sunquan:28,zhouyu:27,zhangfei:27,zhaoyun:27,simayi:27,lvbu:25,wusong:25,linchong:25,songjiang:25,luzhishen:25,sunwukong:25,tangseng:25}[state.campaign]||32)*100)) + "%";
   $("ui-title").textContent = node.title;
   $("ui-capyear").textContent = node.year.split("·")[0].trim();
-  var img = $("ui-img");
-  if(img.getAttribute("src") !== IMG[node.img]){
+  var img = $("ui-img"), want = IMG[node.img];
+  img.style.objectPosition = node.pos || "50% 50%";
+  /* 不看 src 当前值（独立站会运行时换成 blob:）；以 dataset.want 记目标图，
+     load / error / 800ms 超时三路都强制可见，绝不留黑块 */
+  if(want && img.dataset.want !== want){
+    img.dataset.want = want;
+    var token = (img._sceneToken = (img._sceneToken || 0) + 1);
+    var showScene = function(){ if(img._sceneToken === token) img.style.opacity = 1; };
     img.style.opacity = 0;
-    setTimeout(function(){
-      img.style.objectPosition = node.pos || "50% 50%";
-      img.onload = function(){ img.style.opacity = 1; };
-      img.onerror = function(){ img.style.opacity = 1; };
-      img.src = IMG[node.img];
-      if(img.complete && img.naturalWidth) img.style.opacity = 1;
-      setTimeout(function(){ img.style.opacity = 1; }, 3000);
-    }, 180);
+    img.onload = showScene;
+    img.onerror = showScene;
+    img.src = want;
+    if(img.complete && img.naturalWidth) showScene();
+    setTimeout(showScene, 800);
   } else {
-    img.style.objectPosition = node.pos || "50% 50%";
     img.style.opacity = 1;
   }
   var html = "";
@@ -27659,11 +27677,12 @@ $("btn-copy").addEventListener("click", function(){
 
 Array.prototype.forEach.call(document.querySelectorAll(".life-card>img, .rec-card img"), function(im){
   im.classList.add("fade-img");
-  if(im.complete && im.naturalWidth) im.classList.add("ld");
-  else {
-    im.addEventListener("load", function(){ im.classList.add("ld"); });
-    im.addEventListener("error", function(){ im.classList.add("ld"); });
-  }
+  var showIm = function(){ im.classList.add("ld"); };
+  if(im.complete && im.naturalWidth) showIm();
+  im.addEventListener("load", showIm);
+  im.addEventListener("error", showIm);
+  /* blob 替换等情况下 load 可能不触发：800ms 强制可见，位置由固定分栏占位不跑 */
+  setTimeout(showIm, 800);
 });
 var scene = $("ui-scene"), sceneImg = $("ui-img");
 function parallax(x, y){

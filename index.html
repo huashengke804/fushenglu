@@ -962,22 +962,173 @@ body.motion-off .scene-bg,body.motion-off .home-top img{animation:none!important
 .scene .glow,.scene .tint,.scene .mist,.scene .vig{z-index:1}
 .scene .cap{z-index:2}
 #ui-img{opacity:1}
+
+/* ===== 一屏布局：剧情幕 / 结局整页不滚动，只改排版不删内容 =====
+   正文、史实小注、选项、后果一字不减；放不下时在面板内滚动，
+   选项与底部回望/故人/锦囊始终在一屏内可见可点。 */
+body[data-screen="game"],body[data-screen="end"]{overflow:hidden;overscroll-behavior-y:none}
+body[data-screen="game"] .wrap,body[data-screen="end"] .wrap{
+  height:100dvh;display:flex;flex-direction:column;padding:10px 14px
+  calc(78px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)))}
+body[data-screen="end"] .wrap{
+  padding-bottom:calc(12px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)))}
+#scr-game,#scr-end{position:relative}
+#scr-game.on,#scr-end.on{display:flex;flex-direction:column;flex:1 1 auto;min-height:0;animation:none}
+#scr-game{padding-bottom:0}
+
+/* 顶部极简栏：卷 / 年龄一行 + 进度条 + 数值条 */
+#scr-game .topbar{flex:none;flex-wrap:nowrap;align-items:center;margin-bottom:7px}
+#scr-game .topbar .where{min-width:0;flex:1 1 auto}
+#scr-game .topbar .act{font-size:12.5px;letter-spacing:.18em;line-height:1.4}
+#scr-game .topbar .year{margin-top:1px;font-size:13.5px;line-height:1.4}
+#scr-game .top-seal{width:30px;height:30px;font-size:17px}
+#scr-game .progress{flex:none;margin-bottom:8px}
+#scr-game .life-axis{flex:none;margin-bottom:8px}
+#scr-game .life-axis .ax{padding-top:13px;font-size:11.5px}
+#scr-game .stats{flex:none;margin-bottom:9px;gap:8px}
+#scr-game .stat{padding:7px 10px 8px;border-radius:12px}
+#scr-game .stat .lab{font-size:12.5px}
+#scr-game .stat .num{font-size:16px}
+#scr-game .stat .bar{height:5px;margin-top:5px}
+@media(max-height:920px){#scr-game .life-axis{display:none}}
+
+/* 场景图：固定高度带，object-fit cover 位置不跑 */
+#scr-game .scene{flex:0 2 auto;height:clamp(168px,30dvh,320px);min-height:118px;aspect-ratio:auto}
+#scr-game .scene .cap{left:14px;right:14px;bottom:10px}
+#scr-game .scene .cap .t{font-size:clamp(26px,5.4vw,38px)}
+#scr-game .portrait-plate{width:clamp(62px,11.5dvh,98px)}
+
+/* 正文面板：中间可内部滚动，底部渐隐提示 */
+.card-wrap{position:relative;flex:1 1 0;min-height:72px;margin-top:10px;display:flex}
+#scr-game .card{flex:1 1 auto;min-height:0;margin-top:0;overflow-y:auto;overscroll-behavior:contain;
+  -webkit-overflow-scrolling:touch;padding:18px 20px 16px;
+  scrollbar-width:thin;scrollbar-color:rgba(140,58,40,.45) transparent}
+#scr-game .card::-webkit-scrollbar{width:4px}
+#scr-game .card::-webkit-scrollbar-thumb{background:rgba(140,58,40,.4);border-radius:99px}
+.scroll-hint{position:absolute;left:0;right:0;bottom:0;height:54px;pointer-events:none;z-index:2;
+  display:flex;align-items:flex-end;justify-content:center;padding-bottom:8px;
+  background:linear-gradient(180deg,transparent,rgba(230,217,188,.94) 64%);
+  border-radius:0 0 20px 20px;opacity:0;transition:opacity .3s}
+.scroll-hint span{font-size:12px;font-weight:900;letter-spacing:.22em;color:#8c3a28;
+  background:rgba(242,233,213,.92);border:1px solid rgba(140,58,40,.42);
+  padding:3px 12px 3px 15px;border-radius:999px}
+.card-wrap.more .scroll-hint,.end-wrap.more .scroll-hint{opacity:1}
+
+/* 选项：固定在正文下方拇指区 */
+#scr-game .choices{display:flex;flex-direction:column;flex:none;margin-top:10px;gap:10px;
+  max-height:46dvh;overflow-y:auto;overscroll-behavior:contain;scrollbar-width:none}
+#scr-game .choices::-webkit-scrollbar{display:none}
+#scr-game .choice{padding:12px 15px 11px;border-radius:14px;flex:none}
+#scr-game .choice .ct{font-size:16.5px;line-height:1.45}
+#scr-game .choice .cs{margin:4px 0 0 36px;font-size:13.5px;line-height:1.6}
+#scr-game .choice .lock{margin:5px 0 0 36px}
+
+/* 影像幕：视频即画面，场景图让位；视频高度受屏高约束 */
+#scr-game .vstage{flex:0 2 auto;min-height:0;margin-top:0;display:flex;flex-direction:column}
+#scr-game .vstage[hidden]{display:none}
+#scr-game .vframe{aspect-ratio:auto;flex:1 1 auto;height:clamp(150px,28dvh,300px);min-height:118px}
+#scr-game .vbar{flex:none;padding:8px 12px}
+#scr-game:has(.vstage:not([hidden])) .scene{display:none}
+#scr-game:has(.vstage:not([hidden])) .card-wrap{margin-top:10px}
+
+/* 玩法幕：玩法面板占中间，正文与场景图收缩但不消失，选项仍在下方 */
+#ui-game{flex:none}
+#ui-game:not(:empty){flex:1 1 0;min-height:0;overflow-y:auto;overscroll-behavior:contain;
+  margin-top:10px;scrollbar-width:none}
+#ui-game:not(:empty)::-webkit-scrollbar{display:none}
+#ui-game .mg{margin-top:0}
+#scr-game:has(#ui-game:not(:empty)) .scene{height:clamp(104px,17dvh,190px);min-height:92px}
+#scr-game:has(#ui-game:not(:empty)) .card-wrap{flex:0 1 16dvh;min-height:64px}
+@media(max-width:719px){
+  #scr-game:has(#ui-game:not(:empty)) .stats{display:none}
+  #scr-game:has(#ui-game:not(:empty)) .scene{height:clamp(88px,13.5dvh,140px);min-height:80px}
+  #scr-game:has(#ui-game:not(:empty)) .card-wrap{flex-basis:14dvh}
+  #scr-game:has(#ui-game:not(:empty)) .choices{max-height:19dvh}
+}
+
+/* 故人 / 存档提醒：浮层，不再把整页顶长 */
+#scr-game .people{position:absolute;left:0;right:0;bottom:0;z-index:18;margin:0;
+  max-height:66dvh;overflow-y:auto;overscroll-behavior:contain;
+  background:linear-gradient(180deg,#22382d,#101c16);
+  box-shadow:0 24px 60px rgba(0,0,0,.65);border-radius:18px}
+#scr-game .save-nudge{position:absolute;left:0;right:0;bottom:6px;z-index:19;margin:0;
+  background:rgba(46,38,20,.96);box-shadow:0 18px 44px rgba(0,0,0,.6)}
+#scr-game .save-nudge.on{display:block}
+
+/* 结局页：一屏，长内容在卡片内滚，操作按钮固定底部 */
+#scr-end .end-hero{flex:none;height:clamp(168px,29dvh,320px)}
+#scr-end .end-hero img{height:100%}
+#scr-end .end-hero .txt{padding:16px 18px 14px}
+#scr-end .end-hero h2{font-size:clamp(36px,8vw,58px)}
+#scr-end .final-stats{flex:none;margin-top:10px;gap:8px}
+#scr-end .final-stats .fs{padding:8px 6px;border-radius:12px}
+#scr-end .final-stats .fs .v{font-size:21px}
+.end-wrap{position:relative;flex:1 1 0;min-height:0;margin-top:10px;display:flex}
+#scr-end .end-card{flex:1 1 auto;min-height:0;margin-top:0;overflow-y:auto;overscroll-behavior:contain;
+  -webkit-overflow-scrolling:touch;padding:20px 22px;
+  scrollbar-width:thin;scrollbar-color:rgba(140,58,40,.45) transparent}
+#scr-end .end-card::-webkit-scrollbar{width:4px}
+#scr-end .end-card::-webkit-scrollbar-thumb{background:rgba(140,58,40,.4);border-radius:99px}
+#scr-end .end-actions{flex:none;margin-top:10px;display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
+#scr-end .end-actions .btn{padding:11px 6px;font-size:13.5px;line-height:1.4;border-radius:14px}
+#scr-end .end-actions .btn.primary{grid-column:span 2;font-size:15px;padding:11px 6px}
+@media(max-width:719px){
+  #scr-end .end-actions{grid-template-columns:repeat(3,1fr)}
+  #scr-end .end-actions .btn.primary{grid-column:span 3}
+}
+
+/* 抉择结果弹层：继续按钮粘在底部，不用滑到底 */
+.result .res-actions{position:sticky;bottom:-22px;z-index:2;
+  margin:18px -26px -22px;padding:16px 26px 16px;
+  background:linear-gradient(180deg,rgba(230,217,188,0),#e6d9bc 42%)}
+
+/* 手机窄屏与矮屏：再收一档，保证选项+底栏同屏 */
+@media(max-width:719px){
+  body[data-screen="game"] .wrap,body[data-screen="end"] .wrap{padding-left:12px;padding-right:12px}
+  #scr-game .scene{height:clamp(148px,25.5dvh,260px)}
+  #scr-game .card{padding:16px 17px 14px}
+  #scr-game .story p{font-size:16.5px;line-height:1.92;margin-bottom:12px}
+  #scr-game .choice{padding:11px 14px 10px}
+  #scr-game .choice .ct{font-size:16px}
+  #scr-game .scene .cap .y{display:none}
+}
+@media(max-height:780px) and (max-width:719px){
+  #scr-game .scene{height:clamp(132px,22.5dvh,220px);min-height:100px}
+  #scr-game .stats{margin-bottom:8px}
+  #scr-game .stat{padding:6px 9px 7px}
+  #scr-game .choice{padding:10px 14px 9px}
+  #scr-game .choice .cs{font-size:13px;line-height:1.55}
+  #scr-end .end-hero{height:clamp(148px,25dvh,230px)}
+}
+/* 选人首页：列表可滚动，但首屏推荐位完整可见 */
+@media(max-height:820px) and (max-width:719px){
+  .wrap{padding-top:12px}
+  .home-top .ht-txt{padding:13px 16px 11px}
+  .home-top h1{font-size:38px}
+  .home-top .sub{font-size:14px;line-height:1.7}
+  .save-line{margin-top:8px}
+  .rec-row{margin-top:12px;gap:10px}
+  .rec-card,.rec-card .rec-txt{min-height:106px}
+  .rec-card .rec-txt{padding:13px 15px}
+  .rec-name{font-size:30px}
+  .rec-card.small .rec-name{font-size:24px}
+  .rec-hook{font-size:12.5px;line-height:1.6}
+}
 </style>
 <script>
 (function(){var cache={};
 function mime(u){return u.endsWith('.mp4')?'video/mp4':'image/webp';}
-function conv(el,attr){var u=el.getAttribute(attr);if(!u||u.indexOf('assets/')!==0)return;
- if(cache[u]){el.setAttribute(attr,cache[u]);return;}
- el.removeAttribute(attr);
- (u.endsWith('.mp4')?Promise.all([0,1,2].map(function(i){return fetch(u+'.txt.part'+i).then(function(r){return r.text();});})).then(function(a){return a.join('');}):fetch(u+'.txt').then(function(r){return r.text();})).then(function(t){
-  var bin=atob(t.trim()),arr=new Uint8Array(bin.length);
+function conv(el){var u=el.getAttribute('src');if(!u||u.indexOf('assets/')!==0)return;
+ if(cache[u]){el.setAttribute('src',cache[u]);return;}
+ el.removeAttribute('src');
+ (u.endsWith('.mp4')?Promise.all([0,1,2].map(function(i){return fetch(u+'.txt.part'+i).then(function(r){return r.text();});})).then(function(a){return a.join('');}):fetch(u+'.txt').then(function(r){return r.text();}))
+ .then(function(t){var bin=atob(t.trim()),arr=new Uint8Array(bin.length);
   for(var i=0;i<bin.length;i++)arr[i]=bin.charCodeAt(i);
   var url=URL.createObjectURL(new Blob([arr],{type:mime(u)}));
-  cache[u]=url;el.setAttribute(attr,url);
-  if(el.tagName==='VIDEO')el.load();
+  cache[u]=url;el.setAttribute('src',url);if(el.tagName==='VIDEO')el.load();
  }).catch(function(){});}
-function scan(root){if(root.querySelectorAll){root.querySelectorAll('img[src^="assets/"],video[src^="assets/"],source[src^="assets/"]').forEach(function(el){conv(el,'src');});}}
-new MutationObserver(function(ms){ms.forEach(function(m){m.addedNodes.forEach(function(n){if(n.nodeType===1){if(n.matches&&n.matches('img,video,source'))conv(n,'src');scan(n);}});if(m.type==='attributes')conv(m.target,'src');});}).observe(document.documentElement,{childList:true,subtree:true,attributes:true,attributeFilter:['src']});
+function scan(r){if(r.querySelectorAll)r.querySelectorAll('img[src^="assets/"],video[src^="assets/"],source[src^="assets/"]').forEach(conv);}
+new MutationObserver(function(ms){ms.forEach(function(m){m.addedNodes.forEach(function(n){if(n.nodeType===1){if(n.matches&&n.matches('img,video,source'))conv(n);scan(n);}});if(m.type==='attributes')conv(m.target);});}).observe(document.documentElement,{childList:true,subtree:true,attributes:true,attributeFilter:['src']});
 document.addEventListener('DOMContentLoaded',function(){scan(document);});
 })();
 </script></head>
@@ -1564,10 +1715,13 @@ document.addEventListener('DOMContentLoaded',function(){scan(document);});
         </span>
       </div>
     </div>
-    <div class="card">
-      <div class="story" id="ui-story"></div>
-      <button class="note-toggle" id="btn-note">▸ 史实小注（想看再点）</button>
-      <div class="note" id="ui-note"></div>
+    <div class="card-wrap" id="card-wrap">
+      <div class="card" id="ui-card">
+        <div class="story" id="ui-story"></div>
+        <button class="note-toggle" id="btn-note">▸ 史实小注（想看再点）</button>
+        <div class="note" id="ui-note"></div>
+      </div>
+      <div class="scroll-hint" aria-hidden="true"><span>↓ 往下读完这一幕</span></div>
     </div>
     <div id="ui-game"></div>
     <div class="choices" id="ui-choices"></div>
@@ -1587,7 +1741,8 @@ document.addEventListener('DOMContentLoaded',function(){scan(document);});
       </div>
     </div>
     <div class="final-stats" id="end-stats"></div>
-    <div class="end-card">
+    <div class="end-wrap" id="end-wrap">
+    <div class="end-card" id="ui-end-card">
       <div id="end-desc"></div>
       <div class="verdict" id="end-verdict"></div>
       <h4>故人回望</h4>
@@ -1600,6 +1755,8 @@ document.addEventListener('DOMContentLoaded',function(){scan(document);});
       <p class="hist" id="end-hist">公元 234 年，诸葛亮病逝于五丈原，年仅五十四岁。六次北伐没能打进长安，蜀汉在他死后二十九年灭亡。可他留下的《出师表》和那句「鞠躬尽瘁，死而后已」，让后人记了他一千八百年。有些人输给了时代，却赢了时间。</p>
       <h4>你这一生的关键选择</h4>
       <ul class="path" id="end-path"></ul>
+    </div>
+    <div class="scroll-hint" aria-hidden="true"><span>↓ 往下看完这一生</span></div>
     </div>
     <div class="end-actions">
       <button class="btn primary" id="btn-share-card">生成分享卡</button>
@@ -20886,6 +21043,20 @@ function show(id){
   if(id === "cover" && typeof refreshHome === "function") refreshHome();
   window.scrollTo({top:0});
 }
+/* 一屏布局：正文/结局面板内滚动的渐隐提示（内容完整保留，只提示还能往下读） */
+function syncScrollHint(wrapEl, scroller){
+  if(!wrapEl || !scroller) return;
+  var more = scroller.scrollHeight - scroller.scrollTop - scroller.clientHeight > 10;
+  wrapEl.classList.toggle("more", more);
+}
+function syncStoryHint(){
+  syncScrollHint($("card-wrap"), $("ui-card"));
+  syncScrollHint($("end-wrap"), $("ui-end-card"));
+}
+function syncStoryHintSoon(){
+  if(window.requestAnimationFrame) requestAnimationFrame(syncStoryHint);
+  else setTimeout(syncStoryHint, 30);
+}
 var saveNudgeShownAt = -99;
 function showSaveNudge(msg){
   var el = $("save-nudge");
@@ -21153,6 +21324,7 @@ function vUnlock(msg){
   e.choices.classList.remove("vlock");
   e.replay.hidden = false; e.skip.hidden = true;
   if(msg) e.note.textContent = msg;
+  syncStoryHintSoon();
 }
 function setupVideoScene(id){
   var e = vEls(); if(!e.stage || !e.v) return;
@@ -21219,8 +21391,7 @@ function vPlay(){
     e.play.hidden = false;
     var vs = videoNodeId ? VIDEO_SCENES[videoNodeId] : null;
     vUnlock((vs && vs.endNote) || "抉择时刻——这一选，定的是往后的一生。");
-    var c = document.querySelector("#ui-choices .choice:not(.locked)");
-    if(c) c.scrollIntoView({behavior:"smooth", block:"center"});
+    /* 一屏布局下选项本就在屏内，不再整页滚动定位 */
   });
   e.v.addEventListener("error", function(){
     
@@ -21453,6 +21624,11 @@ function renderNode(id){
   renderGamePanel(id);
   setupVideoScene(id);
   show("game");
+  /* 一屏布局：新的一幕正文/选项/玩法面板都回到顶部，整页不滚动 */
+  var cardEl = $("ui-card"); if(cardEl) cardEl.scrollTop = 0;
+  var chEl = $("ui-choices"); if(chEl) chEl.scrollTop = 0;
+  var mgEl = $("ui-game"); if(mgEl) mgEl.scrollTop = 0;
+  syncStoryHintSoon();
   (function(){
     var seen = {}, urls = [];
     (node.choices||[]).forEach(function(c){
@@ -26061,7 +26237,8 @@ function mgStart(nodeId){
   else if(def.type === "pick") mgPick(nodeId, def);
   else mgQuiz(nodeId, def);
   var host = $("ui-game");
-  if(host && host.scrollIntoView) host.scrollIntoView({behavior:"smooth", block:"nearest"});
+  if(host) host.scrollTop = 0;
+  syncStoryHintSoon();
 }
 function mgFinish(nodeId, def, score, max){
   cancelMiniGame();
@@ -27277,6 +27454,8 @@ function renderEnding(id){
   var eu = $("btn-end-undo");
   if(eu) eu.style.display = histStack.length ? "" : "none";
   show("end");
+  var endCardEl = $("ui-end-card"); if(endCardEl) endCardEl.scrollTop = 0;
+  syncStoryHintSoon();
   if(isNew) setTimeout(function(){
     toast(autoOK
       ? "解锁新结局「"+e.title+"」，图鉴 "+Object.keys(unlocked).length+" / "+Object.keys(ENDINGS).length+" · 已自动保存"
@@ -27670,7 +27849,20 @@ $("btn-gal-back").addEventListener("click", function(){
 $("btn-note").addEventListener("click", function(){
   var n = $("ui-note"), on = n.classList.toggle("on");
   $("btn-note").textContent = on ? "▾ 收起史实小注" : "▸ 史实小注（想看再点）";
+  syncStoryHintSoon();
 });
+/* 一屏布局：面板滚动/尺寸变化时刷新渐隐提示 */
+(function(){
+  var card = $("ui-card"), endCard = $("ui-end-card");
+  if(card) card.addEventListener("scroll", syncStoryHint, {passive:true});
+  if(endCard) endCard.addEventListener("scroll", syncStoryHint, {passive:true});
+  window.addEventListener("resize", syncStoryHintSoon);
+  if(window.ResizeObserver){
+    var ro = new ResizeObserver(syncStoryHint);
+    if($("card-wrap")) ro.observe($("card-wrap"));
+    if($("end-wrap")) ro.observe($("end-wrap"));
+  }
+})();
 $("btn-copy").addEventListener("click", function(){
   copyText(shareTextFor(snapshotRun()), "战绩文案已复制，粘贴发给朋友吧");
 });
